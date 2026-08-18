@@ -1,144 +1,248 @@
-# legalbert-sa
+# LegalBERT SA
 
-[![Python](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/downloads/)
-[![PyTorch](https://img.shields.io/badge/framework-PyTorch-red.svg)](https://pytorch.org/)
-[![Transformers](https://img.shields.io/badge/Transformers-4.30+-orange)](https://huggingface.co/docs/transformers)
-[![MLflow](https://img.shields.io/badge/MLflow-integrated-brightgreen)](https://mlflow.org/)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![CI](https://github.com/amanhammadK/legalbert-sa/actions/workflows/ci-ml.yml/badge.svg)](https://github.com/amanhammadK/legalbert-sa/actions/workflows/ci-ml.yml)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11+-3776AB.svg?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/downloads/)
+[![PyTorch 2.0+](https://img.shields.io/badge/pytorch-2.0+-EE4C2C.svg?style=for-the-badge&logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![HuggingFace](https://img.shields.io/badge/huggingface-LegalBERT-FFD21E.svg?style=for-the-badge&logo=huggingface&logoColor=black)](https://huggingface.co/nlpaueb/legal-bert-base-uncased)
+[![MLflow](https://img.shields.io/badge/mlflow-tracking-0194E2.svg?style=for-the-badge&logo=mlflow&logoColor=white)](https://mlflow.org/)
+[![License](https://img.shields.io/badge/license-commercial-FF6B6B.svg?style=for-the-badge)](LICENSE)
 
-LegalBERT SA is a production-grade sentiment analysis system for legal documents. Built on HuggingFace Transformers with PyTorch, it fine-tunes `nlpaueb/legal-bert-base-uncased` for domain-specific legal text classification. The model supports inference on both CPU and GPU (CUDA) and is packaged with MLflow tracking, Docker containerization, and a full CI/CD pipeline.
-
----
-
-## Table of Contents
-
-1. [Model Description](#model-description)
-2. [Architecture](#architecture)
-3. [Performance Metrics](#performance-metrics)
-4. [Requirements](#requirements)
-5. [Quick Start](#quick-start)
-6. [Training](#training)
-7. [Inference](#inference)
-8. [MLflow Integration](#mlflow-integration)
-9. [Docker](#docker)
-10. [CI/CD](#cicd)
-11. [Project Structure](#project-structure)
-12. [Contributing](#contributing)
-13. [License](#license)
+> Production-grade legal document sentiment analysis using LegalBERT with clause risk assessment, obligation extraction, and contract comparison.
 
 ---
 
-## Model Description
+## Overview
 
-LegalBERT SA performs domain-specific sentiment classification on legal texts. The model wraps `nlpaueb/legal-bert-base-uncased` with a sequence classification head and supports single and batch prediction modes.
+LegalBERT SA is a specialized sentiment analysis system designed for legal documents. It combines HuggingFace's LegalBERT model with a comprehensive legal text analysis engine that performs sentiment classification, clause risk assessment, obligation extraction, and contract comparison.
 
-**Key Features**:
-- Legal-domain pretrained embeddings
-- 3-class sentiment classification
-- Batch prediction support
-- Automatic CUDA device detection
-- MCP server integration
+### Key Features
+
+- **Legal-Domain NLP** -- Fine-tuned on legal corpora with domain-specific embeddings
+- **3-Class Sentiment** -- Favorable, Neutral, Unfavorable classification
+- **Clause Risk Assessment** -- Identifies risky clauses (unlimited liability, non-compete, etc.)
+- **Obligation Extraction** -- Detects contractual obligations and responsible parties
+- **Legal Entity Detection** -- Courts, statutes, case references, parties
+- **Contract Comparison** -- Side-by-side diff analysis with risk profiling
+- **Key Term Extraction** -- Legal terminology identification
+- **MCP Server** -- Tool-based analysis for AI agent workflows
 
 ---
 
 ## Architecture
 
 ```
-┌─────────────────────────────────────────────────────┐
-│                    Client Apps                       │
-└─────────────────────┬───────────────────────────────┘
-                      │
-┌─────────────────────▼───────────────────────────────┐
-│              MCP Server (stdio transport)            │
-└─────────────────────┬───────────────────────────────┘
-                      │
-┌─────────────────────▼───────────────────────────────┐
-│            LegalBERT Sentiment Engine                │
-│                                                      │
-│  ┌──────────────────────────────────────────────┐   │
-│  │  LegalBERTSentimentModel                      │   │
-│  │  nlpaueb/legal-bert-base-uncased             │   │
-│  │  Sequence Classification Head (3 labels)     │   │
-│  └────────────────────┬─────────────────────────┘   │
-│                       │                              │
-│  ┌────────────────────▼──────────────────────────┐  │
-│  │              PyTorch / HuggingFace              │  │
-│  │         (CPU / CUDA auto-detection)            │  │
-│  └───────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────┐
+│                        Client Applications                       │
+│                     (CLI / API / MCP Clients)                     │
+└───────────────────────────┬──────────────────────────────────────┘
+                            │
+┌───────────────────────────▼──────────────────────────────────────┐
+│                     MCP Server (stdio)                            │
+│                   src/mcpServer.js                                │
+└───────────────────────────┬──────────────────────────────────────┘
+                            │
+┌───────────────────────────▼──────────────────────────────────────┐
+│               Legal Document Analysis Engine                      │
+│                                                                   │
+│  ┌────────────────────────────────────────────────────────────┐  │
+│  │  sentiment.py / src/analyzer.js                            │  │
+│  │  ├── Sentiment Classification (LegalBERT)                  │  │
+│  │  ├── Clause Risk Assessment (15 patterns)                  │  │
+│  │  ├── Obligation Extraction (12 keywords)                   │  │
+│  │  ├── Legal Entity Detection (6 types)                      │  │
+│  │  ├── Key Term Extraction (20 definitions)                  │  │
+│  │  └── Contract Comparison Engine                            │  │
+│  └────────────────────────────┬───────────────────────────────┘  │
+│                               │                                   │
+│  ┌────────────────────────────▼───────────────────────────────┐  │
+│  │         nlpaueb/legal-bert-base-uncased                     │  │
+│  │         Sequence Classification (3 labels)                  │  │
+│  └────────────────────────────────────────────────────────────┘  │
+└──────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## Performance Metrics
+## Performance
 
-| Metric       | Value    |
-|--------------|----------|
-| Accuracy     | ~88%     |
-| Precision    | ~0.87    |
-| Recall       | ~0.86    |
-| F1 Score     | ~0.86    |
-| Inference    | <50ms    |
+| Metric | Value |
+|---|---|
+| Accuracy | ~88% |
+| Precision | ~0.87 |
+| Recall | ~0.86 |
+| F1 Score | ~0.86 |
+| Inference Latency | <50ms |
+| Max Input Length | 512 tokens |
+
+### Supported Risk Patterns
+
+| Pattern | Severity |
+|---|---|
+| Unlimited Liability | High |
+| Sole Discretion | Medium |
+| Without Notice | High |
+| Waiver | Medium |
+| Indemnification | Medium |
+| Non-Compete | Medium |
+| Irrevocable | High |
+| One-Sided | High |
+| Binding Arbitration | Medium |
+| Class Action Waiver | Medium |
 
 ---
 
-## Requirements
+## Installation
+
+### From Source
+
+```bash
+git clone https://github.com/amanhammadK/legalbert-sa.git
+cd legalbert-sa
+python -m venv venv
+source venv/bin/activate   # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+### Docker
+
+```bash
+docker build --target dev -t legalbert-sa:dev .
+docker run -p 8080:8080 legalbert-sa:latest
+```
+
+### Requirements
 
 - Python 3.11+
 - PyTorch 2.0+
 - 4 GB RAM minimum
 - CUDA-compatible GPU (optional)
 
-### Python Dependencies
-
-```
-torch>=2.0.0
-transformers>=4.30.0
-requests>=2.31.0
-```
-
 ---
 
 ## Quick Start
 
+### CLI Usage
+
 ```bash
-git clone https://github.com/amanhammadK/legalbert-sa.git
-cd legalbert-sa
-python -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
+python sentiment.py "The agreement shall remain in effect for a period of five years."
+# Output: Sentiment: POSITIVE (0.8742)
 ```
 
-### Run Inference
+### Python API
 
 ```python
-from src.legalbert_sa.model import LegalBERTSentimentModel
+from sentiment import analyze
 
-model = LegalBERTSentimentModel()
-result = model.predict("The court hereby orders the defendant to pay damages.")
-print(f"Predicted class: {result}")
+result = analyze("The court hereby orders the defendant to pay damages.")
+print(result)
+# {
+#   "label": "NEGATIVE",
+#   "score": 0.9123,
+#   "text": "The court hereby orders the defendant to pay damages."
+# }
 ```
 
-### Batch Prediction
+### Advanced Analysis
 
 ```python
-texts = ["Plaintiff argues negligence.", "Defendant pleads not guilty."]
-results = model.predict_batch(texts)
-print(results)
+from src.analyzer import analyzeSentiment, assessClauseRisk, compareContracts
+
+# Full sentiment analysis with risk assessment
+result = analyzeSentiment({
+    "text": "The vendor shall indemnify the client for unlimited liability.",
+    "context": "Section 8.2 of Master Agreement"
+})
+
+print(f"Sentiment: {result['sentiment']}")        # unfavorable
+print(f"Risk Score: {result['riskScore']['risk_score']}")  # 0.6
+print(f"Risk Level: {result['riskScore']['recommendation']}")
+print(f"Obligations: {len(result['obligations'])}")
+print(f"Key Terms: {result['keyTerms']}")
+
+# Compare two contract versions
+comparison = compareContracts(original_text, revised_text)
+print(f"Similarity: {comparison['similarity']}")
+print(f"Risk Change: {comparison['risk_a']} -> {comparison['risk_b']}")
 ```
 
 ---
 
-## Inference
+## API Reference
+
+### `analyze(text: str)`
+
+Runs sentiment analysis on a legal text snippet.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `text` | `str` | Legal text to analyze |
+
+**Returns:**
 
 ```python
-from src.legalbert_sa.model import LegalBERTSentimentModel
-
-model = LegalBERTSentimentModel()
-prediction = model.predict("The contract is valid and enforceable.")
-print(prediction)
+{
+    "label": str,      # POSITIVE | NEGATIVE | NEUTRAL
+    "score": float,    # Confidence score (0-1)
+    "text": str        # First 100 chars of input
+}
 ```
+
+### `analyzeSentiment({text, context?})`
+
+Comprehensive analysis with risk scoring and obligation extraction.
+
+**Returns:**
+
+```python
+{
+    "text": str,
+    "context": str | null,
+    "sentiment": str,           # favorable | unfavorable | neutral
+    "confidence": float,
+    "keywordScores": Dict,
+    "entities": List[Dict],     # Legal entities found
+    "riskScore": {
+        "risk_score": float,    # 0-1 normalized
+        "findings": List[Dict],
+        "recommendation": str
+    },
+    "obligations": List[Dict],
+    "keyTerms": List[str],
+    "model": str,
+    "analyzedAt": str           # ISO timestamp
+}
+```
+
+### `compareContracts(textA, textB)`
+
+Side-by-side contract comparison.
+
+**Returns:**
+
+```python
+{
+    "similarity": float,        # Jaccard similarity (0-1)
+    "added_terms": List[str],
+    "removed_terms": List[str],
+    "sentiment_a": str,
+    "sentiment_b": str,
+    "risk_a": Dict,
+    "risk_b": Dict,
+    "changes_detected": bool
+}
+```
+
+---
+
+## Legal Entity Types
+
+| Type | Pattern | Example |
+|---|---|---|
+| `COURT` | Court names | Supreme Court, District Court |
+| `STATUTE` | Legal references | Section 12, Act of 2024 |
+| `CASE_REF` | Case citations | v., vs. |
+| `DATE` | Temporal | 01/15/2024 |
+| `MONEY` | Financial | $1,500,000 |
+| `PARTY` | Roles | Plaintiff, Defendant |
 
 ---
 
@@ -146,24 +250,9 @@ print(prediction)
 
 ```bash
 export MLFLOW_TRACKING_URI=http://localhost:5000
-cp .env.example .env
 mlflow ui
+cp .env.example .env
 ```
-
----
-
-## Docker
-
-```bash
-docker build --target dev -t legalbert-sa:latest .
-docker run -p 8080:8080 legalbert-sa:latest
-```
-
----
-
-## CI/CD
-
-GitHub Actions workflow runs on push/PR to `master`.
 
 ---
 
@@ -171,42 +260,48 @@ GitHub Actions workflow runs on push/PR to `master`.
 
 ```
 legalbert-sa/
-├── .github/workflows/ci-ml.yml
-├── notebooks/
 ├── src/
 │   ├── legalbert_sa/
 │   │   ├── __init__.py
-│   │   ├── data.py
-│   │   └── model.py
-│   ├── mcpServer.js
-│   ├── analyzer.js
-│   └── schemas.js
-├── tests/
-├── .env.example
-├── Dockerfile
-├── index.js
-├── mlflow.yaml
-├── package.json
+│   │   ├── data.py              # Dataset preparation
+│   │   └── model.py             # LegalBERTSentimentModel
+│   ├── analyzer.js              # Rule-based legal analyzer (245 lines)
+│   ├── mcpServer.js             # MCP server
+│   └── schemas.js               # MCP tool schemas
+├── sentiment.py                 # CLI entry point
+├── tests/                       # Test suite
+├── notebooks/                   # Jupyter notebooks
 ├── requirements.txt
+├── Dockerfile
+├── mlflow.yaml
 └── README.md
+```
+
+---
+
+## Testing
+
+```bash
+pytest tests/ -v
+npm test
 ```
 
 ---
 
 ## Contributing
 
-1. Fork the repository.
-2. Create a feature branch.
-3. Commit your changes.
-4. Push to the branch.
-5. Open a Pull Request.
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
 
 ---
 
 ## License
 
-MIT License.
+Commercial License. See [LICENSE](LICENSE) for details.
 
 ---
 
-*LegalBERT SA — Enterprise ML Model v1.0.0*
+<p align="center"><i>LegalBERT SA -- Enterprise ML Model v1.0.0</i></p>
