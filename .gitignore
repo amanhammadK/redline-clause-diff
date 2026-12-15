@@ -1,5 +1,25 @@
-node_modules/
-.env
-coverage/
-dist/
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Packaging and build outputs
 build/
+dist/
+*.egg-info/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Coverage and local artifacts
+.coverage
+htmlcov/
+*.html.tmp
+.DS_Store
+Thumbs.db
